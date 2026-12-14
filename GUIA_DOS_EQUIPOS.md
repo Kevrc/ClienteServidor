@@ -34,6 +34,27 @@ docker/dos-equipos/
 
 ---
 
+## ⚡ Inicio rápido (scripts)
+
+Cada uno abre PowerShell en la carpeta del proyecto (con Docker Desktop abierto):
+
+| Quién | Comando |
+|---|---|
+| Compañero (SERVIDOR), **PowerShell como Administrador** | `powershell -ExecutionPolicy Bypass -File docker\dos-equipos\levantar-servidor.ps1 -IpCliente <IP de Carlos>` |
+| Carlos (CLIENTE) | `powershell -ExecutionPolicy Bypass -File docker\dos-equipos\levantar-cliente.ps1 -ServidorIp <IP del compañero>` |
+
+- **Servidor:** crea `.env` con una clave aleatoria, levanta la base y las dos réplicas, espera a que respondan,
+  abre el firewall solo para la IP de Carlos y muestra su propia IP.
+- **Cliente:** escribe `.env`, comprueba los puertos 8000 y 8001 del servidor, levanta Nginx, verifica que el
+  contenedor llegue al servidor y abre el navegador.
+
+> **IP 172.17.x.x:** si la red asigna direcciones 172.17.x.x, chocan con la red interna de Docker. El script
+> del cliente lo detecta e indica el ajuste de *Docker Engine* (`"bip": "10.200.0.1/24"`).
+
+Los pasos manuales siguen abajo.
+
+---
+
 ## 0. Lo que ambos necesitan
 
 1. **Docker Desktop** instalado y abierto (Windows/macOS) o Docker Engine (Linux).
