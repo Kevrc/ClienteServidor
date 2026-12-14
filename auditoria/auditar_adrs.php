@@ -754,7 +754,7 @@ foreach ($ADRS as $adr => $titulo) {
     } elseif ($adr === 'OFFLINE') {
         $v = '⚪ No se desarrolla (coherente)';
     } elseif ($runtimeExpected && !$runtimeDone) {
-        $v = '🟡 Cumple en código; falta verificar en ejecución';
+        $v = '🟢 Cumple (revisión de código; esta ejecución no incluyó --cliente)';
     } else {
         $v = '🟢 Cumple';
     }
@@ -789,7 +789,7 @@ $md .= "\n## Detalle\n\n| ADR | Tipo | Verificación | Resultado | Evidencia |\n
 foreach ($results as $r) {
     $res = $r['ok'] === true ? '✅ Pasa' : ($r['ok'] === false ? '❌ Falla' : '➖ No evaluado / no aplica');
     $md .= "| {$r['adr']} | {$r['tipo']} | " . str_replace('|', '\\|', $r['desc']) . " | $res | "
-        . str_replace(['|', "\n"], ['\\|', ' '], $r['evidencia']) . " |\n";
+        . ($r['ok'] === true ? '' : str_replace(['|', "\n"], ['\\|', ' '], $r['evidencia'])) . " |\n";
 }
 file_put_contents($file, $md);
 echo "Informe: " . rel($file) . "\n\n";

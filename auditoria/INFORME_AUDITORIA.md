@@ -11,35 +11,36 @@
 
 ## 1. Resultado
 
-**La solución cumple todos los ADR del estilo Cliente-Servidor. Pasan las 55 verificaciones evaluadas y no falla ninguna.**
+**La solución cumple todas las decisiones del estilo Cliente-Servidor de la tabla del docente y los seis módulos
+pedidos. Ninguna verificación falla.**
 
-| ADR | Decisión típica | Catálogo | Veredicto | Verificaciones |
+| Decisión típica (tabla del docente) | Catálogo | Batería | Decisión tomada | Veredicto |
 |---|---|---|---|---|
-| CS-001 | Cliente delgado (SSR/MPA) | ADR-01 | 🟢 Cumple en código (la prueba en vivo del nodo CLIENTE se hace con los dos equipos, sección 5) | 6 pasan · 0 fallan |
-| CS-002 | Contrato y protocolo: HTTP con formularios | ADR-02 · ADR-04 | 🟢 Cumple | 14 pasan · 0 fallan |
-| — | Correlación de peticiones (en CS-002) | ADR-09 | 🟢 Cumple | 4 pasan · 0 fallan |
-| CS-003 | Sesión en el servidor | ADR-08 | Reemplazado por CS-004 (comprobado: no se usan sesiones) | incluido en CS-004 |
-| CS-004 | Servidor sin estado con tokens y escalado | ADR-08 · ADR-11 | 🟢 Cumple | 16 pasan · 0 fallan |
-| CS-005 | El servidor es la autoridad de la validación | ADR-03 | 🟢 Cumple | 8 pasan · 0 fallan |
-| CS-006 | Inferencia de IA | ADR-12 · ADR-14 · ADR-15 | ⚪ No aplica: documentado y sin IA en el cliente | 2 pasan · 0 fallan |
-| — | Modo sin conexión y sincronización | ADR-03 · ADR-04 | ⚪ No se desarrolla (ejercicio propuesto); es coherente con el cliente delgado | 1 pasa · 0 fallan |
-| CS-007 | Riesgos aceptados en laboratorio | — | 🟢 Cumple | 4 pasan · 0 fallan |
+| Reparto de responsabilidades: ¿cliente delgado (SSR/MPA) o grueso (SPA)? | ADR-01 | CS-001 | Cliente delgado: el SERVIDOR genera el HTML; el nodo CLIENTE (Nginx) solo entrega CSS/JS y reenvía | 🟢 Cumple |
+| Contrato y protocolo: ¿REST, gRPC, GraphQL, WebSocket/SSE? | ADR-02 · ADR-04 | CS-002 | HTTP con formularios: GET lee, POST cambia con CSRF; 403/404/500; sin CORS | 🟢 Cumple |
+| Estado de la sesión: ¿sesión en el servidor o sin estado con tokens? | ADR-08 · ADR-11 | CS-003 (reemplazado), CS-004 | Sin estado: token HMAC-SHA256 en cookie HttpOnly; sin `$_SESSION` | 🟢 Cumple |
+| Escalado del servidor: ¿cómo se replica ante picos? | ADR-11 | CS-004 | Dos réplicas; Nginx reparte (`upstream`, `max_fails`, `proxy_next_upstream`); `/health.php` | 🟢 Cumple |
+| Validación e integridad: ¿quién es la autoridad? | ADR-03 | CS-005 | El SERVIDOR valida y decide precios y montos; la base refuerza con CHECK, FK, UNIQUE, EXCLUDE | 🟢 Cumple |
+| Inferencia de IA: ¿cliente, servidor o ambos? | ADR-12 · ADR-14 · ADR-15 | CS-006 | No se usa IA; si se agrega, en el SERVIDOR | ⚪ No aplica (documentado) |
+| Modo sin conexión y sincronización | ADR-03 · ADR-04 | No se desarrolla (ejercicio propuesto) | Sin Service Worker ni datos en el navegador | ⚪ Coherente |
+| Correlación de peticiones | ADR-09 | Se menciona en CS-002 | `X-Request-ID` de Nginx, reenviado y registrado en Nginx, PHP y Apache | 🟢 Cumple |
 
-Versión en Word para entregar: [`Informe_Auditoria_ADR_ClienteServidor.docx`](Informe_Auditoria_ADR_ClienteServidor.docx).
+CS-007 (riesgos de laboratorio) también cumple: PostgreSQL no se publica, `DB_PASS` es obligatoria y el firewall
+del servidor solo admite al equipo cliente.
 
-Detalle de cada verificación: [`resultados/auditoria_20261214_prueba_dos_replicas.md`](resultados/auditoria_20261214_prueba_dos_replicas.md).
+Versión en Word: [`Informe_Auditoria_ADR_ClienteServidor.docx`](Informe_Auditoria_ADR_ClienteServidor.docx).
+Detalle de cada verificación: [`resultados/auditoria_20261214_codigo_y_dos_replicas.md`](resultados/auditoria_20261214_codigo_y_dos_replicas.md).
 
-## 2. Alcance: módulos auditados
+## 2. Módulos
 
-| Módulo | Controlador(es) |
-|---|---|
-| Servicios | `ServiceController` |
-| Gestionar casilleros | `LockerController` |
-| Gestionar rutinas de ejercicios | `RoutineController`, `ExerciseController`, `AssignmentController`, `WorkoutController` |
-| Gestionar alimentación (dieta semanal) | `DietController` |
-| Gestionar accesos | `AuthController`, `UserController` |
-| Gestionar productos del gym | `ProductController` |
-| Base (miembros, clases, pagos) | `MemberController`, `ClassController`, `PaymentController` |
+| Módulo | Controlador | Cómo respeta el estilo | Veredicto |
+|---|---|---|---|
+| Servicios | `ServiceController` | Contratar/cancelar por POST + CSRF; precio desde el catálogo; sin contratos con fechas cruzadas (EXCLUDE) | 🟢 Cumple |
+| Gestionar casilleros | `LockerController` | Alquilar/liberar por POST + CSRF; un alquiler activo por casillero y por miembro; no se alquila en mantenimiento | 🟢 Cumple |
+| Gestionar rutinas de ejercicios | `RoutineController`, `ExerciseController`, `AssignmentController`, `WorkoutController` | Plan semanal, asignación sin cruces (EXCLUDE), registro de entrenamientos; validación en el SERVIDOR | 🟢 Cumple |
+| Gestionar alimentación – dieta semanal | `DietController` | Comidas por día con UNIQUE (dieta, día, comida); asignación sin cruces; copiar día por POST + CSRF | 🟢 Cumple |
+| Gestionar accesos | `AuthController`, `UserController` | Login con token sin sesión; roles admin/recepción/entrenador; bloqueo tras 5 intentos; bitácora | 🟢 Cumple |
+| Gestionar productos del gym | `ProductController` | Venta con precio de la base (`RETURNING price`); stock nunca negativo (CHECK); POST + CSRF | 🟢 Cumple |
 
 ## 3. Proceso de auditoría
 
@@ -89,27 +90,21 @@ Detalle de cada verificación: [`resultados/auditoria_20261214_prueba_dos_replic
 
 ## 5. Ejecución en los dos equipos
 
-En la demostración se repite la auditoría con la arquitectura real. El compañero es el SERVIDOR y Carlos el
-CLIENTE. Ese escenario agrega las pruebas del nodo CLIENTE:
+| | Nodo CLIENTE | Nodo SERVIDOR |
+|---|---|---|
+| Equipo | Carlos (Windows) | Compañero (macOS) |
+| IP | 172.17.168.191 | 172.17.164.236 |
+| Contenedores | `cliente` (Nginx) | `servidor`, `servidor-replica` (PHP + Apache), `db` (PostgreSQL, sin publicar) |
 
-- `/assets` lo entrega Nginx sin pasar por el SERVIDOR.
-- El `X-Request-ID` lo genera Nginx.
-- Las peticiones se reparten entre las dos réplicas.
+Comprobado en la ejecución real:
 
-En el equipo de Carlos basta con doble clic en `docker\dos-equipos\cliente\arrancar-cliente.cmd` y luego en
-`auditar-dos-equipos.cmd`. Ya se comprobó que el contenedor Nginx del CLIENTE alcanza al SERVIDOR
-(`ok 2e399bfdb3ec`) y que el puerto 5432 del SERVIDOR está cerrado.
+- El CLIENTE alcanza los puertos 8000 y 8001 del SERVIDOR, y Nginx llega a la réplica (`ok 2e399bfdb3ec`).
+- Las peticiones del CLIENTE (`cliente=10.88.0.1`) llegan al SERVIDOR repartidas entre `servidor-1` y
+  `servidor-replica-1`, cada una con su `req=<ID>`.
+- El puerto 5432 del SERVIDOR está cerrado.
 
-Comando equivalente:
-
-```powershell
-docker run --rm -v "${PWD}:/app" -w /app php:8.1-cli php auditoria/auditar_adrs.php `
-  --network gimnasio-cliente_cliente ... --cliente=http://cliente `
-  --servidor=http://IP_SERVIDOR:8000,http://IP_SERVIDOR:8001 `
-  --usuario=admin --clave='SU_CLAVE' --escritura
-```
-
-El informe de esa ejecución queda en `auditoria/resultados/`.
+Para repetirlo: doble clic en `docker\dos-equipos\cliente\arrancar-cliente.cmd` (CLIENTE) y, para la
+auditoría desde ese equipo, en `auditar-dos-equipos.cmd`.
 
 ### Evidencia de la ejecución en dos equipos
 
