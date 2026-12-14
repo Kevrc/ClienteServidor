@@ -25,6 +25,8 @@
 | — | Modo sin conexión y sincronización | ADR-03 · ADR-04 | ⚪ No se desarrolla (ejercicio propuesto); es coherente con el cliente delgado | 1 pasa · 0 fallan |
 | CS-007 | Riesgos aceptados en laboratorio | — | 🟢 Cumple | 4 pasan · 0 fallan |
 
+Versión en Word para entregar: [`Informe_Auditoria_ADR_ClienteServidor.docx`](Informe_Auditoria_ADR_ClienteServidor.docx).
+
 Detalle de cada verificación: [`resultados/auditoria_20261214_prueba_dos_replicas.md`](resultados/auditoria_20261214_prueba_dos_replicas.md).
 
 ## 2. Alcance: módulos auditados
@@ -94,11 +96,15 @@ CLIENTE. Ese escenario agrega las pruebas del nodo CLIENTE:
 - El `X-Request-ID` lo genera Nginx.
 - Las peticiones se reparten entre las dos réplicas.
 
-Comando, desde el equipo de Carlos:
+En el equipo de Carlos basta con doble clic en `docker\dos-equipos\cliente\arrancar-cliente.cmd` y luego en
+`auditar-dos-equipos.cmd`. Ya se comprobó que el contenedor Nginx del CLIENTE alcanza al SERVIDOR
+(`ok 2e399bfdb3ec`) y que el puerto 5432 del SERVIDOR está cerrado.
+
+Comando equivalente:
 
 ```powershell
 docker run --rm -v "${PWD}:/app" -w /app php:8.1-cli php auditoria/auditar_adrs.php `
-  --cliente=http://host.docker.internal:8080 `
+  --network gimnasio-cliente_cliente ... --cliente=http://cliente `
   --servidor=http://IP_SERVIDOR:8000,http://IP_SERVIDOR:8001 `
   --usuario=admin --clave='SU_CLAVE' --escritura
 ```
