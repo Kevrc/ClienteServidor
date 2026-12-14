@@ -32,10 +32,11 @@ Los ADR del proyecto quedaron escritos en [docs/adr](adr/README.md).
   alternan entre réplicas con la misma sesión, el `X-Request-ID` del log de Nginx es el mismo que devuelve PHP,
   y al apagar una réplica todo sigue funcionando.
 - Apache real (`php:8.1-apache`) con el `LogFormat` nuevo: registra `cliente=<IP real>` y `req=<ID del CLIENTE>`.
-- No se pudo construir la imagen Docker completa en el entorno de prueba (sin acceso a los paquetes de Debian);
-  conviene hacer `docker compose up -d --build` una vez en el equipo SERVIDOR antes de la demostración.
+- Ejecución real en dos equipos: la imagen se construyó y corre en el equipo SERVIDOR (macOS) con dos
+  réplicas, y el nodo CLIENTE (Windows, Nginx) le envía las peticiones. Ver la evidencia en
+  [`auditoria/INFORME_AUDITORIA.md`](../auditoria/INFORME_AUDITORIA.md).
 
-## Pendiente fuera del código
+## Fuente de los ADR
 
-- Los textos de CS-001…CS-006 se redactaron a partir de la tabla del docente. Si el docente entrega los ADR
-  oficiales, hay que compararlos con `docs/adr/`.
+- Los textos de CS-001…CS-007 siguen la tabla "Decisiones típicas del estilo" del docente (decisión típica,
+  ADR del catálogo y ADR de esta batería), fila por fila.
