@@ -13,3 +13,5 @@ estilo"). Cada ADR indica dónde se cumple en el código para que una auditoría
 | [CS-006](CS-006-inferencia-ia.md) | Inferencia de IA en el servidor (no se usa en esta versión) | ADR-12 · ADR-14 · ADR-15 | Aceptado (no aplica) |
 | — | Modo sin conexión | ADR-03 · ADR-04 | No se desarrolla (ejercicio propuesto) |
 | [CS-007](CS-007-riesgos-laboratorio.md) | Riesgos aceptados en laboratorio (HTTP sin TLS) | — | Aceptado |
+
+Verificación del cumplimiento: [informe de auditoría](../../auditoria/INFORME_AUDITORIA.md) y el script [`auditoria/auditar_adrs.php`](../../auditoria/auditar_adrs.php).
