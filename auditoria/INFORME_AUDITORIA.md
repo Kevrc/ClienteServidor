@@ -110,3 +110,10 @@ docker run --rm -v "${PWD}:/app" -w /app php:8.1-cli php auditoria/auditar_adrs.
 ```
 
 El informe de esa ejecución queda en `auditoria/resultados/`.
+
+### Evidencia de la ejecución en dos equipos
+
+![Nodo CLIENTE levantado: llega a los puertos 8000/8001 y Nginx alcanza al SERVIDOR](evidencias/01_nodo_cliente.png)
+
+![Log del SERVIDOR: peticiones del CLIENTE (cliente=10.88.0.1) repartidas entre servidor-1 y servidor-replica-1, cada una con su req=<ID>](evidencias/02_log_nodo_servidor.png)
+
