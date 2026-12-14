@@ -19,3 +19,13 @@ services:
     ports:
       - "${PUERTO_CLIENTE:-8080}:80"                 # el navegador abre http://localhost:8080
     restart: unless-stopped
+    networks: [cliente]
+
+# Red propia fuera de 172.16.0.0/12. Muchas redes de universidad usan 172.17.x.x, la misma subred que
+# Docker usa por defecto; si el SERVIDOR tiene una IP así, además hay que mover la red interna de Docker
+# ("bip" en Docker Engine). levantar-cliente.ps1 lo detecta y explica cómo.
+networks:
+  cliente:
+    ipam:
+      config:
+        - subnet: 10.88.0.0/24

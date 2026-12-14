@@ -212,6 +212,14 @@ No hay API REST ni CORS: el navegador solo habla con el nodo CLIENTE, que reenv�
 Las decisiones de arquitectura están en [docs/adr](docs/adr/README.md) y los módulos nuevos en
 [MODULOS_NUEVOS.md](MODULOS_NUEVOS.md).
 
+## ✅ Auditoría de ADR
+
+Las decisiones de arquitectura están en [`docs/adr/`](docs/adr/README.md) y su cumplimiento se verifica
+con un proceso automático: [`auditoria/auditar_adrs.php`](auditoria/auditar_adrs.php).
+
+- Informe: [`auditoria/INFORME_AUDITORIA.md`](auditoria/INFORME_AUDITORIA.md). Todos los ADR cumplen y no falla ninguna verificación.
+- Cómo ejecutarla (un equipo o dos equipos): [`auditoria/README.md`](auditoria/README.md)
+
 ## 🔄 Flujo de Comunicación Cliente-Servidor
 
 ```

@@ -1,4 +1,8 @@
-# Auditoría de cumplimiento de ADRs – Estilo Cliente-Servidor
+# Auditoría inicial de ADRs – Estilo Cliente-Servidor (antes de las correcciones)
+
+> **Documento histórico.** Es la primera revisión, hecha antes de corregir el código. Todos los hallazgos de
+> abajo se corrigieron (ver [`CUMPLIMIENTO_ADRS.md`](CUMPLIMIENTO_ADRS.md)). El estado vigente es el de
+> [`auditoria/INFORME_AUDITORIA.md`](../auditoria/INFORME_AUDITORIA.md): **todos los ADR cumplen**.
 
 **Proyecto:** Sistema de Gestión de Gimnasio (PHP MVC + PostgreSQL), carpeta `ClienteServidor/`
 **Fecha:** 14-12-2026
